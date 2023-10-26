@@ -1,4 +1,4 @@
-# Truble Shooting
+# Trouble Shooting
 
 형식
 ```
