@@ -10,7 +10,8 @@
 
 
 ## API 명세서
-> [!NOTE] 해당 명세를 클릭하면 노션 페이지로 이동합니다.
+> [!NOTE]
+> 해당 명세를 클릭하면 노션 페이지로 이동합니다.
 ### 로그인 페이지
 >마일스톤: [[PAGE] 스플래시 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/4)
 마일스톤: [[PAGE] 로그인/회원가입 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/1)
