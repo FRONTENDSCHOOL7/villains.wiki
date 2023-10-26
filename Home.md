@@ -10,9 +10,9 @@
 
 
 ## API 명세서
-> 해당 명세를 클릭하면 노션 페이지로 이동합니다.
+> [!NOTE] 해당 명세를 클릭하면 노션 페이지로 이동합니다.
 ### 로그인 페이지
-마일스톤: [[PAGE] 스플래시 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/4)
+>마일스톤: [[PAGE] 스플래시 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/4)
 마일스톤: [[PAGE] 로그인/회원가입 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/1)
 
 1. [스플래시](https://www.notion.so/c7a2df950be14f0ead23ee7307157db6?pvs=4)
@@ -20,15 +20,15 @@
 3. [회원가입](https://www.notion.so/0e09ce056dc847f389e8084f375320ca?pvs=4)
 
 ### 메인(지도) 페이지
-마일스톤: [[PAGE] 지도 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/2)
+>마일스톤: [[PAGE] 지도 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/2)
 
 1. [지도]()
 2. [지하철 시간표](https://www.notion.so/api-47ac06e7f6034702b66a31d1008bf864?pvs=4)
 3. [지하철역 검색](https://www.notion.so/886ff9d284c04b2a8877bf21effcf6f4?pvs=4)
 4. [하단 탭 메뉴](https://www.notion.so/16b43ac1838d47c081b4e315b19eee0d?pvs=4)
 
-### 프로 페이지
-마일스톤: [[PAGE] 프로필 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/5)
+### 프로필 페이지
+>마일스톤: [[PAGE] 프로필 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/5)
 
 1. [개인 프로필](https://www.notion.so/5656382b93dd49b8ad526476c9e17118?pvs=4)
 2. [프로필 수정](https://www.notion.so/d78bd096f0ed48859bd98ccba808e471?pvs=4)
@@ -40,7 +40,7 @@
 8. [나의 게시글 리스트](https://www.notion.so/df70460dad724554835c856d5242528c?pvs=4)
 
 ### 택배 페이지
-마일스톤: 
+>마일스톤: 
 
 1. [택배 리스트](https://www.notion.so/84abbf1fbf1546c08e6709cbbf3f1ed6?pvs=4)
 2. [택배 등록](https://www.notion.so/3313a44e17f64a96ad5559ba8f81f33c?pvs=4)
@@ -49,7 +49,7 @@
 5. [택배 삭제](https://www.notion.so/fcdd9dc0a55e4931bbefa0cacdb281bc?pvs=4)
 
 ### 피드 페이지
-마일스톤: [[PAGE]피드 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/3)
+>마일스톤: [[PAGE]피드 페이지](https://github.com/FRONTENDSCHOOL7/VILLAINS/milestone/3)
 
 0. [무한스크롤](https://www.notion.so/75fe7cb0456a44588dd617a15005bd79?pvs=4)
 1. [게시글 리스트](https://www.notion.so/ca7a809c76bb463a94c90e3452eebfd1?pvs=4)
@@ -67,8 +67,10 @@
 13. [댓글 신고](https://www.notion.so/33a3f2a6ed884e548558da0050252cf0?pvs=4)
 
 ### 채팅 페이지
-마일스톤: 
+>마일스톤: 
+
 1. [채팅방 리스트](https://www.notion.so/a49b7a88794843f88671880e2762ec9c?pvs=4)
 2. [채팅방 상세](https://www.notion.so/7b4271b0d93d481e81448faf35fb9e99?pvs=4)
 3. [채팅방 생성](https://www.notion.so/164a8e76b93540a793e396edeaa79bd5?pvs=4)
 4. [채팅 작성](https://www.notion.so/19b041f9ab224f2d9ed02662e2d21de5?pvs=4)
+
