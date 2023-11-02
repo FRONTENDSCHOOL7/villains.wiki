@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Study.md",
+                "file": "Trouble-Shooting.md",
                 "mode": "source",
                 "source": false
               }
@@ -31,7 +31,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Study.md",
+                "file": "Trouble-Shooting.md",
                 "mode": "preview",
                 "source": false
               }
@@ -103,7 +103,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Study.md",
+                "file": "Trouble-Shooting.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -120,7 +120,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Study.md",
+                "file": "Trouble-Shooting.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -158,7 +158,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Study.md"
+                "file": "Trouble-Shooting.md"
               }
             }
           }
@@ -181,6 +181,7 @@
   },
   "active": "a4779f2f75dd809d",
   "lastOpenFiles": [
+    "Pasted image 20231102125211.png",
     "Study.md",
     "Home.md",
     "Retrospect.md",
