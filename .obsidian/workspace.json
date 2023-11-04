@@ -4,35 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "d5108b024c83762e",
+        "id": "76378491011f1b0c",
         "type": "tabs",
         "children": [
           {
-            "id": "b5d64388b8a91b8b",
+            "id": "5180f35e182ff82b",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Trouble-Shooting.md",
+                "file": "회의록.md",
                 "mode": "source",
-                "source": false
-              }
-            }
-          }
-        ]
-      },
-      {
-        "id": "3cbedd8644b4f903",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "a4779f2f75dd809d",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Trouble-Shooting.md",
-                "mode": "preview",
                 "source": false
               }
             }
@@ -87,7 +69,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 200
   },
   "right": {
     "id": "f98fd5e66aa579db",
@@ -103,7 +85,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Trouble-Shooting.md",
+                "file": "회의록.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -120,7 +102,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Trouble-Shooting.md",
+                "file": "회의록.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -158,7 +140,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Trouble-Shooting.md"
+                "file": "회의록.md"
               }
             }
           }
@@ -166,7 +148,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 200
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -179,13 +161,19 @@
       "table-editor-obsidian:Advanced Tables Toolbar": false
     }
   },
-  "active": "a4779f2f75dd809d",
+  "active": "5180f35e182ff82b",
   "lastOpenFiles": [
-    "Pasted image 20231102125211.png",
-    "Study.md",
-    "Home.md",
-    "Retrospect.md",
+    "Pasted image 20231104174940.png",
+    "회의록.md",
+    "무제 파일.canvas",
+    "2023-11-04.md",
+    "무제 파일 1.canvas",
+    "무제 파일 2.canvas",
     "Trouble-Shooting.md",
+    "Home.md",
+    "Pasted image 20231102125211.png",
+    "Retrospect.md",
+    "Study.md",
     "Convention.md",
     "2023-10-12.md"
   ]

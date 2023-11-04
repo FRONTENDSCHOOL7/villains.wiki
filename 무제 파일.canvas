@@ -1,0 +1,11 @@
+{
+	"nodes":[
+		{"id":"f225432b23619753","type":"group","x":-139,"y":-53,"width":290,"height":253,"label":"기존"},
+		{"id":"686f7a786136e3c9","type":"text","text":"<헤더>","x":-119,"y":-33,"width":250,"height":60},
+		{"id":"2f824ca4fac30069","type":"text","text":"<메인>","x":-119,"y":120,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"8198b58b11a53665","fromNode":"686f7a786136e3c9","fromSide":"right","toNode":"2f824ca4fac30069","toSide":"right","label":"query"},
+		{"id":"6564a414c43d5e27","fromNode":"2f824ca4fac30069","fromSide":"left","toNode":"686f7a786136e3c9","toSide":"left","label":"pathname"}
+	]
+}
