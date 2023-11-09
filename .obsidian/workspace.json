@@ -4,17 +4,29 @@
     "type": "split",
     "children": [
       {
-        "id": "76378491011f1b0c",
+        "id": "d5108b024c83762e",
         "type": "tabs",
         "children": [
           {
-            "id": "5180f35e182ff82b",
+            "id": "090b4b73289156a6",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "회의록.md",
+                "file": "1차 버전 발표 피드백.md",
                 "mode": "source",
+                "source": false
+              }
+            }
+          },
+          {
+            "id": "948ec13f7b7c2952",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "README v1.md",
+                "mode": "preview",
                 "source": false
               }
             }
@@ -69,7 +81,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "f98fd5e66aa579db",
@@ -78,6 +91,7 @@
       {
         "id": "cd1a824a8e7fe34b",
         "type": "tabs",
+        "dimension": 30.76923076923077,
         "children": [
           {
             "id": "84b29b7995de8a65",
@@ -85,7 +99,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "회의록.md",
+                "file": "1차 버전 발표 피드백.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -102,7 +116,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "회의록.md",
+                "file": "1차 버전 발표 피드백.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -128,11 +142,12 @@
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 1
       },
       {
         "id": "0851979a43e6f882",
         "type": "tabs",
+        "dimension": 69.23076923076923,
         "children": [
           {
             "id": "c99a7f31f7c34f7e",
@@ -140,7 +155,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "회의록.md"
+                "file": "1차 버전 발표 피드백.md"
               }
             }
           }
@@ -148,7 +163,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 200,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -161,20 +177,21 @@
       "table-editor-obsidian:Advanced Tables Toolbar": false
     }
   },
-  "active": "5180f35e182ff82b",
+  "active": "090b4b73289156a6",
   "lastOpenFiles": [
-    "Pasted image 20231104174940.png",
+    "README v1.md",
+    "1차 버전 발표 피드백.md",
+    "Trouble-Shooting.md",
     "회의록.md",
     "무제 파일.canvas",
-    "2023-11-04.md",
-    "무제 파일 1.canvas",
-    "무제 파일 2.canvas",
-    "Trouble-Shooting.md",
-    "Home.md",
-    "Pasted image 20231102125211.png",
-    "Retrospect.md",
     "Study.md",
+    "Retrospect.md",
+    "Home.md",
     "Convention.md",
+    "mainPage.gif",
+    "gif.md",
+    "Pasted image 20231104174940.png",
+    "Pasted image 20231102125211.png",
     "2023-10-12.md"
   ]
 }

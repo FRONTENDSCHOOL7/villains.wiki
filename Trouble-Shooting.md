@@ -212,3 +212,5 @@ export default new pageUlrConfig();
 
 처음부터 pageUrlConfig를 사용해서 Link 등등에 사용하길 잘한 듯... 아니었으면 페이지마다 다 돌아가면서 다시 바꿔줘야 한다...
 
+
+
