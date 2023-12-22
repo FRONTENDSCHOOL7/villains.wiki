@@ -373,3 +373,292 @@ const useModal = () => {
 
 export default useModal;
 ```
+
+# **🛠️** textarea 컴포넌트 개선
+
+프로젝트의 여러 부분에서 중복되게 사용되는 textarea 컴포넌트의 재사용성을 개선하는 작업을 진행했습니다. 기존에는 댓글과 채팅 기능에서 각각 별도의 textarea 필드를 사용했으나, 이를 하나의 재사용 가능한 `DefaultInputField` 컴포넌트로 통합하여, 코드의 중복을 줄이고 유지 보수를 용이하게 하고자 했습니다.
+
+<img width="500" alt="im1222age" src="https://github.com/FRONTENDSCHOOL7/villains/assets/117346967/6ab3aa76-ee5c-4a87-903f-8166f5c376e3">
+
+
+## 재사용 가능하도록 수정한 컴포넌트
+
+📁 components/textarea/DefaultInputField.jsx
+
+```jsx
+import styled from 'styled-components';
+import ResizingTextarea from './ResizingTextarea';
+
+const DefaultInputField = ({
+  handleTextFieldSubmit,
+  iconImg,
+  handleIconBtnClick,
+  placeholderContent,
+  submitText,
+  text,
+  setText,
+  profile,
+}) => {
+  const handleTextChange = (event) => {
+    setText(event.target.value);
+  };
+
+  return (
+    <StyledForm onSubmit={handleTextFieldSubmit}>
+      <IconBtn iconImg={iconImg} onClick={handleIconBtnClick} profile={profile}/>
+      <ResizingTextarea rows="1" placeholder={placeholderContent} onChange={handleTextChange} value={text} />
+      <SubmitBtn disabled={!text}>{submitText}</SubmitBtn>
+    </StyledForm>
+  );
+};
+
+export default DefaultInputField;
+```
+
+- 사용 예시
+
+```jsx
+<DefaultInputField
+  handleTextFieldSubmit={handlePostComments}
+  iconImg={myProfileInfo.image}
+  handleIconBtnClick={handleProfileClick}
+  placeholderContent="댓글 입력하기..."
+  submitText="게시"
+  text={inputComment}
+  setText={setInputComment}
+  profile={true}
+/>
+```
+
+📍 수정한 `DefaultInputField`의 문제점
+
+- **과다한 Props**: Props로 넘겨받는 인자가 많아 사용하기 어렵고, 가독성이 떨어지는 문제가 있었습니다.
+- **변화에 대한 유연성 부족**: 새로운 기능 추가나 수정 시, 컴포넌트의 변경이 어려운 구조였습니다.
+
+이러한 문제점을 해결하기 위해 `Compound Component Pattern`을 적용하였습니다. 이 패턴은 React에서 사용되는 디자인 패턴 중 하나로, 여러 개의 컴포넌트를 결합하여 하나의 복합적인 컴포넌트를 구성합니다. 이를 통해 컴포넌트의 재사용성과 유연성을 높이고, 복잡한 구조를 간결하게 관리할 수 있습니다.
+
+## Compound Component Pattern 적용
+
+- 각 기능을 독립적인 컴포넌트로 분리하여, 필요한 부분만 선택하여 다양한 상황에 맞게 조합할 수 있도록 했습니다.
+- 컴포넌트를 사용하는 곳에서 직관적으로 어떤 구성 요소가 있는지 확인하기 쉽습니다. `DefaultInputField.IconBtn`, `DefaultInputField.TextArea`, `DefaultInputField.SubmitBtn`과 같이 각 컴포넌트가 명시적으로 표현되어 있어, 컴포넌트의 구조와 기능을 더 쉽게 파악할 수 있습니다.
+
+📁 components/textarea/DefaultTextField.jsx
+
+```jsx
+import styled from 'styled-components';
+import ResizingTextarea from './ResizingTextarea';
+
+const IconBtn = ({ iconImg, handleIconBtnClick, profile }) => (
+  <StyledIconBtn iconImg={iconImg} onClick={handleIconBtnClick} profile={profile} />
+);
+
+const TextArea = ({ text, setText, placeholder }) => {
+  const handleTextChange = (event) => setText(event.target.value);
+
+  return (
+    <ResizingTextarea rows="1" placeholder={placeholder} onChange={handleTextChange} value={text} />
+  );
+};
+
+const SubmitBtn = ({ text, handleTextFieldSubmit, submitText }) => (
+  <StyledSubmitBtn onClick={handleTextFieldSubmit} disabled={!text}>
+    {submitText}
+  </StyledSubmitBtn>
+);
+
+const DefaultInputField = ({ children }) => {
+  return <StyledForm>{children}</StyledForm>;
+};
+
+DefaultInputField.IconBtn = IconBtn;
+DefaultInputField.TextArea = TextArea;
+DefaultInputField.SubmitBtn = SubmitBtn;
+
+export default DefaultInputField;
+```
+
+## 사용방법
+
+```jsx
+const Page = () => {
+  const [inputComment, setInputComment] = useState('');
+
+  /* ...생략... */
+
+  return (
+    <DefaultInputField>
+      <DefaultInputField.IconBtn
+	iconImg={myProfileInfo.image}
+	handleIconBtnClick={handleProfileClick}
+	profile={true}
+      />
+      <DefaultInputField.TextArea
+	text={inputComment}
+	setText={setInputComment}
+	placeholder="댓글 입력하기..."
+      />
+      <DefaultInputField.SubmitBtn
+	text={inputComment}
+	handleTextFieldSubmit={handlePostComments}
+	submitText="게시"
+      />
+    </DefaultInputField>
+  )
+}
+```
+
+## 기존 컴포넌트
+
+📁 components/textarea/CommentForm.jsx
+
+```jsx
+import { useState } from 'react';
+import styled from 'styled-components';
+import ResizingTextarea from './ResizingTextarea';
+
+const CommentForm = ({ id, uploadComment, profileImage, setCommentsList }) => {
+  const [inputComment, setInputComment] = useState('');
+
+  const handlePostComments = async (event) => {
+    event.preventDefault();
+
+    const newComment = await uploadComment(id, inputComment);
+
+    if (newComment) {
+      // 새 댓글을 포함하도록 commentsList 상태를 업데이트
+      setCommentsList((prevCommentsList) => [...prevCommentsList, newComment]);
+
+      setInputComment('');
+    }
+  };
+
+  const handleCommentChange = (event) => {
+    setInputComment(event.target.value);
+  };
+
+  return (
+    <StyledCommentForm onSubmit={handlePostComments}>
+      <CommentImage src={profileImage} alt="" />
+      <ResizingTextarea
+        rows="1"
+        placeholder="댓글 입력하기..."
+        onChange={handleCommentChange}
+        value={inputComment}
+      />
+      <CommentBtn disabled={!inputComment}>게시</CommentBtn>
+    </StyledCommentForm>
+  );
+};
+
+export default CommentForm;
+
+const StyledCommentForm = styled.form`
+  width: 410px;
+  padding: 12px 20px 12px 16px;
+  position: fixed;
+  bottom: 0;
+  border-top: 0.5px solid #dbdbdb;
+  background-color: #fff;
+
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+`;
+
+const CommentImage = styled.img`
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0.5px solid #dbdbdb;
+`;
+
+const CommentBtn = styled.button`
+  font-size: 14px;
+  margin-top: 8px;
+
+  &:disabled {
+    color: #c4c4c4;
+    cursor: default;
+  }
+
+  &:enabled {
+    color: #3c58c1;
+  }
+`;
+```
+
+📁 components/textarea/ChatInputField.jsx
+
+```jsx
+import React, { useState } from 'react';
+import styled from 'styled-components';
+import ResizingTextarea from './ResizingTextarea';
+import imageIcon from '../../assets/img/image-icon.svg';
+
+const ChatInputField = ({ onClick }) => {
+  const [text, setText] = useState('');
+
+  const handleSend = () => {
+    if (text.trim()) {
+      onClick(text);
+      setText('');
+    }
+  };
+
+  const handleInputChange = (event) => {
+    setText(event.target.value);
+  };
+
+  return (
+    <StyledInputContainer>
+      <ImageBtn bg={imageIcon} />
+      <ResizingTextarea rows="1" placeholder="메시지 입력하기..." onChange={handleInputChange} value={text} />
+      <SendBtn onClick={handleSend}>전송</SendBtn>
+    </StyledInputContainer>
+  );
+};
+
+export default ChatInputField;
+
+const StyledInputContainer = styled.div`
+  width: 410px;
+  padding: 12px 20px 12px 16px;
+  position: fixed;
+  bottom: 0;
+  border-top: 0.5px solid #dbdbdb;
+  background-color: #fff;
+
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+`;
+
+const ImageBtn = styled.button`
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+
+  background: #c4c4c4 url(${(props) => props.bg}) no-repeat center / 22px 22px;
+`;
+
+const SendBtn = styled.button`
+  font-size: 14px;
+  margin-top: 8px;
+
+  &:disabled {
+    color: #c4c4c4;
+    cursor: default;
+  }
+
+  &:enabled {
+    color: #3c58c1;
+  }
+`;
+```
+
+### 참고자료
+
+- [Compound Pattern (https://www.patterns.dev/react/compound-pattern/)](https://www.patterns.dev/react/compound-pattern/)
+
+
+
