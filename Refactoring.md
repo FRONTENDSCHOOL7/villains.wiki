@@ -662,3 +662,319 @@ const SendBtn = styled.button`
 
 
 
+# **🛠️ 피드 페이지 리팩토링**
+
+피드 페이지의 성능과 사용자 경험을 향상시키기 위해 API 통신 및 무한 스크롤 로직을 개선했습니다.
+
+## **변경된 로직**
+
+### ****API 통신과 데이터 처리****
+
+- 기존에는 커스텀 훅과 로컬 상태 관리를 통해 API 통신을 처리했습니다. 이 방식은 매 페이지 요청마다 새로운 상태를 설정하고, 컴포넌트 내에서 데이터 로딩, 에러 처리 등을 관리해야 했습니다. 따라서 코드가 복잡하고, 데이터 캐싱이나 최적화 측면에서 한계가 있었습니다.
+- 리액트쿼리의 `useInfiniteQuery`를 도입하여 API 통신 로직을 개선했습니다. `useInfiniteQuery` 의 데이터 캐싱, 자동 에러 핸들링 및 로딩 상태 관리 등의 기능을 사용하여 코드의 복잡성을 줄이고, 서버 요청의 감소로 인해 성능을 향상시킬 수 있습니다.
+
+📁 api/get/getPosts.api.js
+
+```jsx
+import client from '../../config/api.config';
+import { useInfiniteQuery } from '@tanstack/react-query';
+
+const fetchPosts = async ({ pageParam = 0 }) => {
+  const { token } = JSON.parse(localStorage.getItem('user'));
+  const headers = client.BothType(token);
+
+  try {
+    const { data } = await client.get(`/post/feed/?limit=10&skip=${pageParam}`, {}, headers);
+    const responseData = data.posts;
+
+    return responseData
+      .filter((item) => {
+        try {
+          const parsedContent = JSON.parse(item.content);
+          return parsedContent.postId === 'villains';
+        } catch {
+          return false;
+        }
+      })
+      .map((item) => ({ ...item, content: JSON.parse(item.content) }));
+  } catch (error) {
+    console.error('Error fetching posts:', error);
+    return [];
+  }
+};
+
+const getPosts = () => {
+  const { data, error, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, status } =
+    useInfiniteQuery({
+      queryKey: ['posts'],
+      queryFn: fetchPosts,
+      initialPageParam: 0,
+      getNextPageParam: (lastPage, pages) => pages.length * 10,
+    });
+
+  const posts = data?.pages.flat() || [];
+
+  return { posts, error, fetchNextPage, hasNextPage, isFetchingNextPage, status };
+};
+
+export default getPosts;
+```
+
+### ****무한 스크롤 로직****
+
+- 기존에는 스크롤 이벤트를 사용하여 사용자가 페이지 하단에 도달할 때마다 새로운 데이터를 요청하는 방식을 사용했습니다. 이는 스크롤 이벤트를 지속적으로 감시하기 때문에 리소스 사용이 비효율적입니다.
+- `Intersection Observer API`를 사용하여 성능을 개선했습니다. 이 방식은 타겟 요소가 뷰포트에 들어오는 것을 감지하고, 데이터 로드 함수를 실행시킵니다. 따라서 기존 방식보다 리소스 사용을 줄이고 사용자의 스크롤 동작에 더 부드럽게 반응합니다.
+
+📁 hooks/useInfinite.js
+
+```jsx
+import { useEffect, useRef } from 'react';
+
+const useInfinite = (hasNextPage, isFetchingNextPage, fetchNextPage) => {
+  const observer = useRef();
+  const lastElementRef = useRef();
+
+  useEffect(() => {
+    if (isFetchingNextPage) return;
+
+    if (observer.current) observer.current.disconnect();
+
+    observer.current = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && hasNextPage) {
+        fetchNextPage();
+      }
+    });
+
+    if (lastElementRef.current) {
+      observer.current.observe(lastElementRef.current);
+    }
+
+    return () => {
+      if (observer.current) observer.current.disconnect();
+    };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  return lastElementRef;
+};
+
+export default useInfinite;
+```
+
+## 사용방법
+
+📁 views/feed/Feed.view.jsx
+
+피드 페이지에서는 `getPosts` 함수를 호출하여 포스트 데이터를 불러오고, `useInfinite` 훅을 사용하여 무한 스크롤 기능을 구현합니다. `useInfinite` 훅은 다음 세 가지 인자를 받아 처리합니다.
+
+- `hasNextPage`: 다음 페이지의 존재 여부
+- `isFetchingNextPage`: 현재 다음 페이지 데이터를 가져오는 중인지의 여부
+- `fetchNextPage`: 다음 페이지 데이터를 가져오는 함수
+
+```jsx
+import { useNavigate } from 'react-router';
+import styled from 'styled-components';
+import pageUrlConfig from '../../config/pageUrlConfig';
+
+import getPosts from '../../api/get/getPosts.api';
+
+import PageTemplate from '../../components/layout/PageTemplate';
+import PostCard from '../../components/card/PostCard';
+import FloatingButton from '../../components/button/FloatingButton.style';
+import SkeletonCard from '../../components/card/SkeletonCard';
+import LoadingSpinner from '../../components/LoadingSpinner';
+
+import write from '../../assets/img/write.svg';
+import useInfinite from '../../hooks/useInfinite';
+
+const FeedPage = () => {
+  const { posts, fetchNextPage, hasNextPage, isFetchingNextPage } = getPosts();
+  const lastElementRef = useInfinite(hasNextPage, isFetchingNextPage, fetchNextPage);
+
+  const navigate = useNavigate();
+
+  const handleNavigateToWritePage = () => {
+    navigate(pageUrlConfig.feedWritePage);
+  };
+
+  const renderPosts = () =>
+    posts.map((post, idx) => (
+      <PostCard ref={idx === posts.length - 1 ? lastElementRef : null} post={post} key={idx} />
+    ));
+
+  return (
+    <PageTemplate>
+      {posts.length > 0 ? (
+        <PostList>
+          {renderPosts()}
+          {isFetchingNextPage && <LoadingSpinner />}
+        </PostList>
+      ) : (
+        [...Array(5)].map((_, idx) => <SkeletonCard key={idx} />)
+      )}
+
+      <FloatingButton img={write} onClick={handleNavigateToWritePage} />
+    </PageTemplate>
+  );
+};
+
+export default FeedPage;
+```
+
+## 기존 로직
+
+📁 api/get/getPosts.api.js
+
+```jsx
+import { useCallback, useEffect, useState } from 'react';
+import client from '../../config/api.config';
+import useInfiniteScroll from '../../hooks/useInfiniteScroll';
+
+const getPosts = () => {
+  const [posts, setPosts] = useState([]); // 현재 로드된 게시글
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [skip, setSkip] = useState(0);
+  const POSTS_REQUEST = 10; // 한 번의 요청에 가져오는 게시글 수
+
+  const fetchPosts = useCallback(async () => {
+    let fetchedPosts = [];
+    let requestCount = 0;
+    let currentSkip = skip;
+    const token = JSON.parse(localStorage.getItem('user')).token;
+    const headers = client.BothType(token);
+
+    while (fetchedPosts.length < POSTS_REQUEST) {
+      setLoading(true);
+      try {
+        const response = await client.get(
+          `/post/feed/?limit=${POSTS_REQUEST}&skip=${currentSkip}`,
+          {},
+          { ...headers },
+        );
+        const responseData = response.data.posts;
+
+        const filteredData = responseData.filter((item) => {
+          let parsedContent;
+          try {
+            parsedContent = JSON.parse(item.content);
+          } catch (e) {
+            // JSON 파싱에 실패한 경우
+            return false;
+          }
+          return Boolean(parsedContent.postId === 'villains');
+        });
+
+        fetchedPosts = [...fetchedPosts, ...filteredData];
+        currentSkip += POSTS_REQUEST;
+      } catch (error) {
+        setError(error);
+        setLoading(false);
+        return;
+      }
+
+      requestCount++;
+      if (requestCount >= 10) break; // 게시물을 최대 10번 요청하면 반복문 종료
+    }
+
+    const transformedPosts = fetchedPosts.map((item) => {
+      return {
+        ...item,
+        content: JSON.parse(item.content),
+      };
+    });
+
+    setPosts((prevPosts) => [...prevPosts, ...transformedPosts]);
+    setLoading(false);
+    setSkip(currentSkip);
+  }, [skip]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
+
+  useInfiniteScroll(fetchPosts);
+
+  return { posts, loading, error };
+};
+
+export default getPosts;
+```
+
+📁 hooks/useInfiniteScroll.js
+
+```jsx
+import { useEffect } from 'react';
+
+const useInfiniteScroll = (callback) => {
+  const handleScroll = () => {
+    if (
+      window.innerHeight + document.documentElement.scrollTop !== document.documentElement.offsetHeight ||
+      !callback
+    )
+      return;
+    callback();
+  };
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [callback]);
+
+  return;
+};
+
+export default useInfiniteScroll;
+```
+
+📁 views/feed/Feed.view.jsx
+
+```jsx
+import { useNavigate } from 'react-router';
+import styled from 'styled-components';
+import pageUrlConfig from '../../config/pageUrlConfig';
+
+import getPosts from '../../api/get/getPosts.api';
+
+import PageTemplate from '../../components/layout/PageTemplate';
+import PostCard from '../../components/feed/PostCard';
+import FloatingButton from '../../components/default/FloatingButton.style';
+import SkeletonCard from '../../components/SkeletonCard';
+import LoadingSpinner from '../../components/LoadingSpinner';
+
+import write from '../../assets/img/write.svg';
+
+const FeedPage = () => {
+  const { posts, loading, error } = getPosts();
+  const navigate = useNavigate();
+
+  const handleFeedWriteNav = () => {
+    navigate(pageUrlConfig.feedWritePage);
+  };
+
+  const skeletonCards = [...Array(5)].map((_, idx) => <SkeletonCard key={idx} />);
+  
+  return (
+    <PageTemplate>
+      {!posts || posts.length === 0 ? (
+        skeletonCards
+      ) : (
+        <PostList>
+          {posts.map((post, idx) => (
+            <PostCard post={post} key={idx} />
+          ))}
+          {loading && <LoadingSpinner />}
+        </PostList>
+      )}
+
+      <FloatingButton img={write} onClick={handleFeedWriteNav} />
+    </PageTemplate>
+  );
+};
+
+export default FeedPage;
+```
+
+### 참고자료
+[React Query 무한 쿼리 가이드 (https://tanstack.com/query/latest/docs/react/guides/infinite-queries)](https://tanstack.com/query/latest/docs/react/guides/infinite-queries)
