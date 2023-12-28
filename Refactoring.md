@@ -985,7 +985,7 @@ export default FeedPage;
 [React Query 무한 쿼리 가이드 (https://tanstack.com/query/latest/docs/react/guides/infinite-queries)](https://tanstack.com/query/latest/docs/react/guides/infinite-queries)
 
 
-# 🛠️ FileReader API를 사용한 이미지 프리뷰 리팩토링
+# 🛠️ 이미지 프리뷰 리팩토링
 
 기존 방식에서는 사용자가 이미지를 서버에 업로드한 후 프리뷰를 확인할 수 있었습니다. 이 방식은 프리뷰에서 이미지를 제거하더라도 서버상에 파일이 남아 있어 리소스가 낭비될 뿐만 아니라, 이미지 로딩에도 시간이 소요되었습니다. 이 문제를 해결하기 위해 `FileReader API`를 도입하여 이미지 처리를 클라이언트 측에서 진행하고, 즉각적인 프리뷰 생성을 가능하게 하는 리팩토링 작업을 진행했습니다.
 
