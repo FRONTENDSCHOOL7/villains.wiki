@@ -983,3 +983,107 @@ export default FeedPage;
 
 ### 참고자료
 [React Query 무한 쿼리 가이드 (https://tanstack.com/query/latest/docs/react/guides/infinite-queries)](https://tanstack.com/query/latest/docs/react/guides/infinite-queries)
+
+
+# 🛠️ FileReader API를 사용한 이미지 프리뷰 리팩토링
+
+기존 방식에서는 사용자가 이미지를 서버에 업로드한 후 프리뷰를 확인할 수 있었습니다. 이 방식은 프리뷰에서 이미지를 제거하더라도 서버상에 파일이 남아 있어 리소스가 낭비될 뿐만 아니라, 이미지 로딩에도 시간이 소요되었습니다. 이 문제를 해결하기 위해 `FileReader API`를 도입하여 이미지 처리를 클라이언트 측에서 진행하고, 즉각적인 프리뷰 생성을 가능하게 하는 리팩토링 작업을 진행했습니다.
+
+## ****FileReader API****
+
+- 클라이언트 측에서 바로 이미지를 읽고 프리뷰를 생성할 수 있어 서버 리소스를 절약할 수 있습니다.
+- 이미지를 서버에 업로드하기 전에 미리보기를 제공함으로써 사용자 경험이 향상됩니다.
+
+## **변경된 로직**
+
+- 비동기 FileReader 구현: `readFileAsync` 함수에서 이미지 파일을 비동기적으로 읽고 Data URL로 변환하는 과정을 구현했습니다.
+
+📁 views/feed/FeedWrite.view.jsx
+
+```jsx
+const FeedWritePage = () => {
+  // 상태 관리 및 기타 로직 (생략)
+  const [imagesData, setImagesData] = useState([]);
+
+  // 이미지 파일을 URL로 변환하는 비동기 함수입니다.
+  const readFileAsync = (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        resolve(reader.result);
+      };
+
+      reader.onerror = reject;
+
+      reader.readAsDataURL(file);
+    });
+  };
+
+  // 이미지 변경 핸들러입니다.
+  const handleImageChange = async (event) => {
+    const files = Array.from(event.target.files);
+
+    for (const file of files) {
+      try {
+        const fileDataUrl = await readFileAsync(file);
+        setImagesData((prevData) => [...prevData, { url: fileDataUrl, file: file, isNew: true }]);
+        // 입력 필드 초기화
+        resetFileInput();
+      } catch (error) {
+        console.error('Error reading file:', file.name);
+      }
+    }
+  };
+
+  // 중략
+
+  return (
+    // 생략
+    <ImagePreview imageUrls={imagesData} onDeleteImage={handleDeleteImage} />
+  );
+};
+export default FeedWritePage;
+```
+
+## **기존 로직과의 차이**
+
+기존에는 사용자가 파일을 선택하면 바로 `postImages` 함수를 통해 서버에 업로드하고 URL을 반환받아 상태에 저장했습니다. 리팩토링된 로직에서는 `readFileAsync`를 통해 파일을 읽고 프리뷰를 제공한 뒤 사용자가 제출을 원할 때만 서버에 업로드합니다. 이 과정에서 서버에 불필요한 파일이 저장되는 것을 방지하고, 사용자에게 더 나은 경험을 제공합니다.
+
+## 기존 로직
+
+📁 views/feed/FeedWrite.view.jsx
+
+```jsx
+const FeedWritePage = () => {
+  // 상태 관리 및 기타 로직 (생략)
+  const [imagesData, setImagesData] = useState([]);
+
+  const handleImageChange = async (event) => {
+    const files = Array.from(event.target.files);
+
+    try {
+      // 서버로 이미지를 업로드하고 URL을 반환받는 로직
+      const uploadedImageUrls = await postImages(files);
+      setImagesData((prevData) => [...prevData, ...uploadedImageUrls]);
+    } catch (error) {
+      console.error('이미지 업로드에 실패했습니다:', error);
+    }
+  };
+
+  // 프리뷰 이미지 삭제
+  const handleDeleteImage = (index) => {
+    setImagesData((prevData) => {
+      return prevData.filter((_, idx) => idx !== index);
+    });
+  };
+
+  // 생략
+
+return (
+    // 생략
+    <ImagePreview imageUrls={imagesData} onDeleteImage={handleDeleteImage} />
+  );
+};
+export default FeedWritePage;
+```
